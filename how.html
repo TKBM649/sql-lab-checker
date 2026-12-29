@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>这个工具是怎么做的 · SQL 实验核对台</title>
+<link rel="stylesheet" href="./assets/style.css">
+<style>
+  .how-back { font-size: 13px; margin: 0 0 12px; }
+  .how-back a { color: var(--accent); text-decoration: none; }
+  .how-back a:hover { text-decoration: underline; }
+  .how-lead { font-size: 16px; line-height: 1.7; margin: 0 0 8px; }
+  .how-sec h2 { font-size: 16px; margin-bottom: 8px; }
+  .how-sec p { margin: 6px 0; font-size: 14px; }
+  .how-sec ul { margin: 6px 0; padding-left: 20px; font-size: 14px; }
+  .how-sec li { margin: 4px 0; }
+  .how-sec code { font: 12px/1.6 Consolas, "Courier New", monospace; background: #f2f4f7; padding: 1px 4px; border-radius: 3px; }
+  .how-num { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+  .how-num .badge { font-size: 12px; }
+  .how-change { border-left: 3px solid var(--accent); background: #f5f8ff; border-radius: 0 6px 6px 0; padding: 8px 12px; margin: 8px 0; }
+  .how-change b { font-size: 14px; }
+  .how-change p { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+  .how-table-wrap { overflow-x: auto; margin: 8px 0; }
+  .how-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .how-table th, .how-table td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+  .how-table th { background: #f2f4f7; font-weight: 600; }
+  .how-table td:last-child { white-space: nowrap; }
+  .how-foot { font-size: 12px; color: var(--muted); margin-top: 8px; }
+  .how-foot a { color: var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <h1>SQL 实验核对台 · 怎么做的</h1>
+  <p class="tagline">这一页讲清楚它是什么、怎么跑、凭什么下结论，以及开发里真实改掉的十处问题。</p>
+  <p class="how-back"><a href="./index.html">← 回到核对台</a></p>
+</header>
+
+<main>
+  <section class="panel how-sec">
+    <p class="how-lead">把你的 SQL 粘进来，它当场跑给你看，再告诉你这 300 行是怎么多出来的。</p>
+    <p>一个面向《数据库原理及应用》课程实验的核对工具：你贴自己写的查询，它在预置课程数据上真实执行，把结果表和「哪里不对、为什么不对」摆在你面前，每条结论都带能当场算出数字的证据，最后一键以本校模板生成 Word 报告。</p>
+    <div class="how-num">
+      <span class="badge">SQL 不出浏览器</span>
+      <span class="badge">无后端</span>
+      <span class="badge">无大模型</span>
+      <span class="badge">无需注册</span>
+    </div>
+    <p class="note">诚实范围：按教材第 1–10 章各做一张卡。第 2、3、6、7 章是<b>浏览器内存沙箱</b>，可以跑 DDL/DML/事务；第 4、5、10 章完整核对查询；第 8、9 章部分可核对（单条查询可跑，存储程序 / 权限操作仅展示）；第 1 章仅展示题目。沙箱里 SQLite 给不出的 MySQL 能力（FULLTEXT/SPATIAL 索引、存储过程、用户权限、可更新视图等）逐条明示拒绝或按语义降级，不伪造结果。不替你写 SQL、不评分、不排名。</p>
+  </section>
+
+  <section class="panel how-sec">
+    <h2>一、架构：纯静态网页</h2>
+    <p>没有服务器、没有数据库连接、不调用任何大模型。整站是静态文件，你的 SQL 只在浏览器里跑，不上传到任何地方。</p>
+    <ul>
+      <li>执行引擎是 <code>sql.js</code>（SQLite 3.54.1 编译成 WebAssembly），跑在一个 classic Web Worker 里，执行时主线程不卡。</li>
+      <li>预置课程库每次运行前重建；双层只读：<code>PRAGMA query_only</code> 之外，再显式拒绝写操作与 <code>ATTACH</code>。</li>
+      <li>沙箱卡用同一个 WebAssembly 引擎，但换成可写的内存库：同一个实验里跨次运行保留状态，切卡或点「重置沙箱」即丢弃；执行逐句记日志，最后用 <code>sqlite_master</code> / <code>PRAGMA table_info</code> 读回真实结构给你看。写操作只发生在浏览器内存里，不连接任何真实数据库。</li>
+      <li>首屏只加载落地快照 + 实验五数据（实测 80,631 B）；WASM、Worker、分句/改写/诊断分析链都在首次运行才拉；章节数据、沙箱面板、导出资产也按需懒加载。</li>
+      <li>运行后进入「核对 · 诊断」页：左侧真实结果表，右侧三色证据卡；窄屏自动上下堆叠，不会为了同屏牺牲手机可读性。</li>
+      <li>不想先准备 SQL 也能试：首屏、编辑器页和结果空态都有「载入示例」入口；也可以直接用 <code>?demo=partial</code> 打开一个 180 行的三表漏连演示。</li>
+    </ul>
+  </section>
+
+  <section class="panel how-sec">
+    <h2>二、适用边界与覆盖矩阵</h2>
+    <p>10 章题库里，<b>9 章至少能核对一条查询</b>：4 章沙箱可写、3 章完整查询核对、2 章部分可核对；只有第 1 章安装配置仅展示。这里的「能核对」指查询在预置课程库上真实执行并给出证据，不包含存储程序、权限、备份命令行等 SQLite 给不出的能力。</p>
+    <div class="how-num">
+      <span class="badge">4 章沙箱可写</span>
+      <span class="badge">3 章完整查询</span>
+      <span class="badge">2 章部分可核对</span>
+      <span class="badge">1 章仅展示</span>
+      <span class="badge">9/10 章可跑查询</span>
+    </div>
+    <ul>
+      <li><b>第 1 章 安装与配置</b>：命令行操作，仅展示题目与边界。</li>
+      <li><b>第 2、3、6、7 章</b>：浏览器内存沙箱，建表 / 改数据 / 索引视图 / 事务真实执行。</li>
+      <li><b>第 4、5、10 章</b>：完整查询核对，诊断规则可用。</li>
+      <li><b>第 8 章 存储过程与函数</b>：程序体里的单条 SELECT 与预置 emp 表查询可核对；DELIMITER / CALL / 游标 / 触发器仅展示。</li>
+      <li><b>第 9 章 数据库安全</b>：还原后的数据查询可核对；mysqldump、GRANT / REVOKE、用户权限仅展示。</li>
+    </ul>
+    <p class="note">页面屏 2 有同一份覆盖矩阵，打开即可看到每章「支持级别 / 能否跑 SQL / 边界」。第 8、9 章不会因为主体操作跑不了就整卡禁用查询，也不会把跑不了的操作伪装成已执行。</p>
+  </section>
+
+  <section class="panel how-sec">
+    <h2>三、兼容改写层（MySQL → SQLite）</h2>
+    <p>课程用 MySQL，浏览器里是 SQLite。改写层把能等价转换的语法逐条改写并明示（例如反引号标识符、<code>LIMIT</code> 偏移写法），不能转换的明示「不支持」，绝不静默改变语义。</p>
+    <p>每条改写都可见、可追溯，报错位置经偏移映射映回你原文的行列表，而不是改写后的内部 SQL。</p>
+  </section>
+
+  <section class="panel how-sec">
+    <h2>四、诊断 + 证据门（核心）</h2>
+    <p>10 条规则覆盖课程实验里最常见的坑：笛卡尔积、LEFT 降级、NULL 吞行、聚合误用、HAVING 误用、LIKE 宽写法、空结果、COUNT 口径、ORDER/LIMIT、报错翻译。</p>
+    <ul>
+      <li><b>每条诊断必须带探针。</b>探针是当场再跑一条小查询算出的数字（例如「宽写法返回 3 行、锚定写法返回 0 行、多出 3 行」）。算不出证据就不发——宁可不发，不可误报。</li>
+      <li><b>题干意图闸门。</b>LIKE 无题干、或题干是「包含」意图 → 不发；COUNT 无题干 → 降为推测（likely），题干含人数词 → 实证（proven）。</li>
+      <li><b>先判等价再诊断。</b>粘入你自己的参考写法，先比列集合 + 行多重集；等价通过则压制 fatal/suspect 诊断（info 保留）。参考 SQL 由你提供，工具不内置任何题目的答案。</li>
+    </ul>
+    <p class="note">实测：61 条课程参考语句在浏览器内对规则 1–9 零误报（fatal/suspect）；规则 10 只在实际引擎报错时触发。</p>
+  </section>
+
+  <section class="panel how-sec">
+    <h2>五、导出：以本校模板生成 Word 报告</h2>
+    <p>导出只有一个 Word 入口：以本校模板为基底生成报告，样式、页脚与页面设置原样继承。模板加载失败时退回 Markdown，保证内容仍能带走。</p>
+    <p>模板路径用 JSZip 解包，按段落 <code>paraId</code> 重建占位段落——因为模板里的占位符常常跨多个 run，直接字符串替换会丢样式。</p>
+    <ul>
+      <li>继承三节骨架（程序设计 / 实验结果 / 实验总结）的样式、页脚与页面设置；结果表与诊断表克隆模板表格样式。</li>
+      <li>导出前自动校验：模板说明灰框已删、残留占位符 = 0、宽表只导前 8 列、节属性 <code>sectPr</code> 保留。</li>
+      <li>「执行事实陈述」只写可验证事实；收获与局限等主观段留空，由你自己写。</li>
+    </ul>
+  </section>
+
+  <section class="panel how-sec">
+    <h2>六、我改了什么（10 处真实改动）</h2>
+    <p>下面几处都是开发里真实踩到、真实修掉的问题，不是预先写好的宣传文案。</p>
+    <div class="how-change">
+      <b>① 0 行结果丢列名 → 换执行 API</b>
+      <p><code>db.exec()</code> 在结果为 0 行时拿不到列名，空结果表头是空的。改用 <code>iterateStatements</code> 逐句步进，0 行也保留列名。（D1 执行层）</p>
+    </div>
+    <div class="how-change">
+      <b>② 只读拦不住 ATTACH，关键字匹配又误拒 → 显式拒绝 + 先抹字面量</b>
+      <p><code>PRAGMA query_only</code> 拦不住 <code>ATTACH</code>；而按关键字匹配还会把 <code>LIKE '%attach%'</code> 这种合法查询误拒。改成显式拒绝 ATTACH 与写操作，匹配前先抹掉字符串字面量与注释。（D1/D3）</p>
+    </div>
+    <div class="how-change">
+      <b>③ docx 库继承不到模板样式，占位符又跨 run → JSZip + paraId 重建</b>
+      <p>现成 docx 库生成的是新文档，继承不到本校模板的样式与页脚；占位符还常被拆进多个 run。改用 JSZip 解包模板、按 <code>paraId</code> 重建段落，样式与页脚原样继承。（D8 导出）</p>
+    </div>
+    <div class="how-change">
+      <b>④ 教材在两张表上用同一个索引名 → SQLite 索引名全库唯一</b>
+      <p>第 6 章脚本在 <code>dept_index03</code> 和另一张表上都建了名为 <code>multi_index</code> 的索引——MySQL 允许，SQLite 报 <code>index multi_index already exists</code>。建索引时自动加「表_」前缀，<code>SHOW INDEX</code> 与 <code>information_schema.STATISTICS</code> 展示时再去掉前缀，看到的名字和教材一致。（D14 沙箱）</p>
+    </div>
+    <div class="how-change">
+      <b>⑤ 注释独占一句被当空语句提交 → 报错整体错位到别的句子</b>
+      <p>第 7 章两个客户端交错写事务，中间夹着整行注释。注释句被包成一条空 SQL 送去执行，SQLite 计入语句序号，引擎报的第 N 句与你的第 N 句对不上，诊断指到了别处。改成注释句不进提交流，序号对齐，报错才落回真正出错的那一句。（D14 沙箱）</p>
+    </div>
+    <div class="how-change">
+      <b>⑥ 三表漏一个连接条件也能跑出结果 → 从全乘积扩到部分笛卡尔积</b>
+      <p>原规则只在「行数 = 所有表行数之积」时报警，<code>S</code> 与 <code>SC</code> 已连接、<code>C</code> 被孤立时会漏报。现在逐表检查是否存在等值连接谓词，并用「其余表连接后行数 × 被孤立表行数 = 本次行数」验证；实测 <code>180 = 30 × C(6)</code> 会报警并给出补连接条件的方向。</p>
+    </div>
+    <div class="how-change">
+      <b>⑦ SELECT 与 WHERE 同时出现同名聚合 → 报错定位不再指向第一个匹配</b>
+      <p><code>MISUSE_OF_AGGREGATE</code> 过去按函数名找第一处，SELECT 里也有 <code>AVG(成绩)</code> 时会定位错。现在结合报错所在子句选择 span，WHERE 中的误用会回到 WHERE 里的真实行列。</p>
+    </div>
+    <div class="how-change">
+      <b>⑧ MySQL 隐式提交与 SQLite 嵌套事务不同 → 显式对齐事务语义</b>
+      <p>MySQL 开启新事务会隐式提交上一个事务，SQLite 对嵌套 BEGIN 会报错。沙箱在开启新事务前先提交旧事务；无活动事务时的 COMMIT / ROLLBACK 按 MySQL 空操作处理，事务中途报错则尽量 ROLLBACK 兜底，避免沙箱卡在未结束事务里。</p>
+    </div>
+    <div class="how-change">
+      <b>⑨ 双栏核对页在窄屏挤出横向滚动 → 900px 以下改单列堆叠</b>
+      <p>确认屏原本固定左右两栏：左结果、右诊断。手机或窄窗口下两栏互相挤，表格把页面撑出横向滚动条。改成 900px 以下单列堆叠（结果在上、诊断在下），375px 实测 <code>scrollWidth</code> 不超过视口，示例仍返回 180 行并显示诊断。（D13 响应式）</p>
+    </div>
+    <div class="how-change">
+      <b>⑩ 第 8/9 章只能看不能跑 → 拆出「部分可核对」这一档</b>
+      <p>存储过程、备份恢复这类章节没法在浏览器里整段执行，原本只能整章标成「仅展示」。但第 8 章程序体里有单条 SELECT、第 9 章还原后有数据查询，这两段是真能跑的。于是把支持级别拆成三档：完整核对、部分可核对（查询可跑、其余仅展示）、仅展示。可跑查询的章节从 7/10 提到 9/10，同时不夸大——不能跑的部分仍然明确写「仅展示」。</p>
+    </div>
+  </section>
+
+  <section class="panel how-sec">
+    <h2>七、诚信边界</h2>
+    <ul>
+      <li>不内置任何题目的答案；不给完整修正 SQL，只指出问题与方向。</li>
+      <li>收获、局限等主观段留空，由你自己写；不评分、不排名。</li>
+      <li>页面里的反面示例（如漏掉 ON 条件的多表查询，10 × 30 = 300 行）只是演示，不是任何题目的答案。</li>
+    </ul>
+  </section>
+
+  <section class="panel how-sec">
+    <h2>八、测试与验证</h2>
+    <p>下面每组数字都来自 <code>dev/</code> 下真实跑出的结果文件，不是估算。它们分布在不同日期、不同版本上，是逐步累积的验收记录，不是同一次提交的「一次性全量重跑」。</p>
+    <div class="how-table-wrap">
+      <table class="how-table">
+        <thead><tr><th>套件</th><th>覆盖内容</th><th>结果</th></tr></thead>
+        <tbody>
+          <tr><td>dist 冒烟</td><td>构建产物启动、WASM MIME、Worker 首查、发布排除路径 404</td><td>11 / 0</td></tr>
+          <tr><td>规则回归</td><td>21 条既有行为：冷启动、五屏导航、规则触发与压制、导出</td><td>21 / 0</td></tr>
+          <tr><td>十卡回归</td><td>10 张章节卡、4 张沙箱、覆盖矩阵、第 8 章部分可核对、跨次运行与重置</td><td>29 / 0</td></tr>
+          <tr><td>一键示例与深链</td><td>首屏 / 编辑器 / 空态入口、<code>?demo=partial|null</code>、375px</td><td>31 / 0</td></tr>
+          <tr><td>交互与打印</td><td>快捷键、同屏对照、打印隐藏规则、移动端降级</td><td>16 / 0</td></tr>
+          <tr><td>v3.16 新增项</td><td>首访引导、覆盖矩阵、生成 Word 报告实际落盘、375px、控制台零错误</td><td>13 / 0</td></tr>
+          <tr><td>线上只读复验</td><td>首屏懒加载、WASM 响应头、SW 缓存、排除路径 404、首屏体积（v3.15 发布时点）</td><td>32 / 0</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>另有与课程参考答案的逐值比对（Gate），按「行多重集 + 固定参照日 + 浮点容差」判定：第 5 章 33/33 一致、第 6 章 28/28 一致、第 7 章 15 组配对（该章仅展示，差异作为观测记录）、第 8 章 55 组配对中 29 组一致、范围内 24/25（余下 1 组为已记录的取值差异）。</p>
+    <p class="note">移动端截图见 <code>docs/evidence/v316-mobile-review.png</code>：375px 下 review 区单列堆叠、无横向溢出。控制台零错误是上述浏览器套件的共同断言。</p>
+  </section>
+
+  <section class="panel how-sec">
+    <h2>九、更新记录</h2>
+    <ul>
+      <li><b>2026-11-29</b>：v3.16——首访 3 步引导；覆盖矩阵（10 章里 9 章可跑查询）；第 8/9 章拆出「部分可核对」；导出收敛为单一「生成 Word 报告」（本校模板）；屏幕与诊断入场动效；375px 回归与截图。</li>
+      <li><b>2026-11-29</b>：v3.15——三表部分笛卡尔积漏报修复；WHERE 中聚合误用的行列定位修复；首屏 / 编辑器 / 空态加入「载入示例」，支持 <code>?demo=</code> 深链接；发布线上并做 32/0 只读复验。</li>
+      <li><b>2026-11-24</b>：D12 / D14——十张章节卡与可写沙箱（DDL / DML / 事务）；结果与诊断同屏对照；打印样式、键盘快捷键、移动端细节；十卡回归 29/0。</li>
+      <li><b>2026-11-18 – 23</b>：D3–D11——分句与偏移映射、报错翻译、探针证据门、诊断规则 1–10、Word 导出（JSZip + 本校模板）、PWA 离线缓存、内嵌「怎么做的」页。</li>
+      <li><b>2026-11-17</b>：立项。D1 执行层（0 行列名、只读拦截）、D2 与课程参考答案的闸门比对。</li>
+    </ul>
+  </section>
+
+  <section class="panel how-sec">
+    <h2>十、技术栈与体积</h2>
+    <div class="how-num">
+      <span class="badge">sql.js 1.16.0 · SQLite 3.54.1</span>
+      <span class="badge">WASM 688 KB（首次运行加载）</span>
+      <span class="badge">JSZip 3.10.1 · 97.6 KB（导出时加载，MIT）</span>
+      <span class="badge">原生 ES modules + classic Worker</span>
+      <span class="badge">首屏传输 ≈ 80 KB（实测 80,631 B ≤ 200 KB 预算）</span>
+    </div>
+    <p class="note">无前端框架、无运行时构建依赖，纯静态部署。</p>
+    <p class="how-foot"><a href="./index.html">← 回到核对台，粘一段你自己的 SQL 试试</a></p>
+  </section>
+</main>
+</body>
+</html>

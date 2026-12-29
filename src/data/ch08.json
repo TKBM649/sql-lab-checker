@@ -1,0 +1,86 @@
+{
+  "id": "ch08",
+  "chapter": "第8章",
+  "title": "存储过程与函数",
+  "dbName": "ems",
+  "source": "schema 与数据逐字取自教材源代码（D:/数据库/源代码/chapter08.sql），仅做 MySQL→SQLite 方言改写",
+  "schemas": [
+    {
+      "dbName": "ems",
+      "schemaSQL": "CREATE TABLE emp (\n  empno INT PRIMARY KEY,\n  ename VARCHAR(20) UNIQUE NOT NULL,\n  job VARCHAR(20) NOT NULL,\n  mgr INT,\n  sal DECIMAL(7,2),\n  comm DECIMAL(7,2),\n  deptno INT\n);\nINSERT INTO emp VALUES\n(9839,'刘一','董事长',NULL,6000,NULL,10),\n(9982,'陈二','经理',9839,3450,NULL,10),\n(9369,'张三','保洁',9902,900,NULL,20),\n(9566,'李四','经理',9839,3995,NULL,20),\n(9988,'王五','分析员',9566,4000,NULL,20),\n(9902,'赵六','分析员',9566,4000,NULL,20),\n(9499,'孙七','销售',9698,2600,300,30),\n(9521,'周八','销售',9698,2250,500,30),\n(9654,'吴九','销售',9698,2250,1400,30),\n(9844,'郑十','销售',9698,2500,0,30),\n(9900,'萧十一','保洁',9698,1050,NULL,30);\n",
+      "tables": [
+        {
+          "name": "emp",
+          "rows": 11,
+          "columns": [
+            "empno",
+            "ename",
+            "job",
+            "mgr",
+            "sal",
+            "comm",
+            "deptno"
+          ]
+        }
+      ],
+      "presetIndexes": [],
+      "presetViews": []
+    }
+  ],
+  "supportLevel": "partial",
+  "defaultSQL": "SELECT COUNT(*) AS emp_rows FROM emp;",
+  "tasks": [
+    {
+      "label": "8.1 存储过程",
+      "prompt": "创建、查看、调用、修改、删除 pro_emp"
+    },
+    {
+      "label": "8.2 存储函数",
+      "prompt": "按姓名返回工资的函数"
+    },
+    {
+      "label": "8.3 触发器",
+      "prompt": "插入 / 更新触发器与 SHOW TRIGGERS"
+    }
+  ],
+  "sampleQueries": [
+    {
+      "label": "emp 表行数",
+      "sql": "SELECT COUNT(*) FROM emp;",
+      "note": "schema 探查，不是任何题目的答案"
+    },
+    {
+      "label": "看看 emp 表结构",
+      "sql": "DESC emp;",
+      "note": "schema 探查，不是任何题目的答案"
+    }
+  ],
+  "supportedRewriteRules": [
+    1,
+    2,
+    3,
+    11,
+    12
+  ],
+  "supportedRules": [],
+  "referenceClock": "2026-11-18",
+  "degradeReason": "存储过程 / 存储函数 / 触发器是 MySQL 服务端程序：DELIMITER、CALL、DECLARE 游标与异常处理在 SQLite 都没有等价物，沙箱也执行不了。本章可核对的是程序体里的单条 SELECT 与预置 emp 表查询；存储程序本身仅展示。",
+  "unsupportedNotes": [
+    {
+      "rule": "PROCEDURE_UNSUPPORTED",
+      "reason": "DELIMITER、CREATE PROCEDURE / FUNCTION / TRIGGER 及其 BEGIN … END 语句块：SQLite 没有存储程序，沙箱无法执行。"
+    },
+    {
+      "rule": "CALL_UNSUPPORTED",
+      "reason": "CALL pro_emp(3000) 需要已创建的存储过程；SQLite 没有 CALL，沙箱也不预置程序。"
+    },
+    {
+      "rule": "SHOW_PROCEDURE_UNSUPPORTED",
+      "reason": "SHOW PROCEDURE STATUS / SHOW CREATE PROCEDURE / information_schema.Routines：MySQL 数据字典，SQLite 无对应对象。"
+    },
+    {
+      "rule": "CURSOR_HANDLER_UNSUPPORTED",
+      "reason": "DECLARE 游标、CONTINUE HANDLER、LOOP / REPEAT：SQLite 的过程化扩展与 MySQL 语法不同，不能逐条对照。"
+    }
+  ]
+}

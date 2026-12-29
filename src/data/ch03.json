@@ -1,0 +1,108 @@
+{
+  "id": "ch03",
+  "chapter": "第3章",
+  "title": "数据操作",
+  "dbName": "bms",
+  "source": "schema 与数据逐字取自教材源代码（D:/数据库/源代码/chapter03.sql），仅做 MySQL→SQLite 方言改写",
+  "schemas": [
+    {
+      "dbName": "bms",
+      "schemaSQL": "CREATE TABLE user (\n  id INTEGER PRIMARY KEY AUTOINCREMENT,\n  name VARCHAR(20) NOT NULL UNIQUE,\n  state CHAR(1) NOT NULL DEFAULT 0\n);\nCREATE TABLE book (\n  id INTEGER PRIMARY KEY AUTOINCREMENT,\n  name VARCHAR(20) NOT NULL UNIQUE,\n  price DECIMAL(6,2) NOT NULL,\n  upload_time DATETIME NOT NULL,\n  borrower_id INT,\n  borrow_time DATETIME,\n  state CHAR(1) NOT NULL DEFAULT 0\n);\nCREATE TABLE record (\n  id INTEGER PRIMARY KEY AUTOINCREMENT,\n  book_id INT NOT NULL,\n  borrower_id INT NOT NULL,\n  borrow_time DATETIME NOT NULL,\n  remand_time DATETIME NOT NULL\n);\n",
+      "tables": [
+        {
+          "name": "user",
+          "rows": 0,
+          "columns": [
+            "id",
+            "name",
+            "state"
+          ]
+        },
+        {
+          "name": "book",
+          "rows": 0,
+          "columns": [
+            "id",
+            "name",
+            "price",
+            "upload_time",
+            "borrower_id",
+            "borrow_time",
+            "state"
+          ]
+        },
+        {
+          "name": "record",
+          "rows": 0,
+          "columns": [
+            "id",
+            "book_id",
+            "borrower_id",
+            "borrow_time",
+            "remand_time"
+          ]
+        }
+      ],
+      "presetIndexes": [],
+      "presetViews": []
+    }
+  ],
+  "supportLevel": "full",
+  "tasks": [
+    {
+      "label": "3.1 插入数据",
+      "prompt": "单条、指定列、多行、INSERT … SET"
+    },
+    {
+      "label": "3.2 更新数据",
+      "prompt": "带条件、全表、基于原值计算"
+    },
+    {
+      "label": "3.3 删除数据",
+      "prompt": "DELETE 与 TRUNCATE 的差别"
+    },
+    {
+      "label": "3.4 上机实践",
+      "prompt": "图书表 book 与用户表 user 的数据操作"
+    }
+  ],
+  "sampleQueries": [
+    {
+      "label": "看看沙箱里有哪些表",
+      "sql": "SHOW TABLES;",
+      "note": "schema 探查，不是任何题目的答案"
+    },
+    {
+      "label": "看看图书表结构",
+      "sql": "DESC book;",
+      "note": "schema 探查，不是任何题目的答案"
+    },
+    {
+      "label": "空图书表的行数",
+      "sql": "SELECT COUNT(*) FROM book;",
+      "note": "schema 探查，不是任何题目的答案"
+    }
+  ],
+  "supportedRewriteRules": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    8,
+    11,
+    12
+  ],
+  "supportedRules": [],
+  "referenceClock": "2026-11-18",
+  "mode": "sandbox",
+  "defaultSQL": "SHOW TABLES;",
+  "pasteHint": "预置了第 2 章建好的空图书表：粘贴 INSERT / UPDATE / DELETE / TRUNCATE，数据会真实变化；emp 与 tab_truncate 由本章脚本自己建。",
+  "sandboxNotes": [
+    "TRUNCATE 用 DELETE 近似：行清空了，但自增计数不归零（与 MySQL 不同）。",
+    "CURRENT_TIMESTAMP 取浏览器本地时间；报告里的时间就是执行那一刻。",
+    "自增主键（id / empno）按 SQLite 规则生成；显式插入主键时按你写的值。",
+    "切换实验或点「重置沙箱」会回到空表。"
+  ]
+}

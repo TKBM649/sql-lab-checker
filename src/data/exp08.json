@@ -1,0 +1,101 @@
+{
+  "id": "exp08",
+  "chapter": "实验八",
+  "title": "实验八 · 视图创建与管理",
+  "dbName": "job",
+  "source": "schema 与数据逐字取自教材源代码（D:/数据库/8/实验08_视图创建与管理_答案.sql），仅做 MySQL→SQLite 方言改写",
+  "schemas": [
+    {
+      "dbName": "job",
+      "schemaSQL": "CREATE TABLE Work_lnfo (\n  Id INT NOT NULL,\n  Name VARCHAR(20) NOT NULL,\n  Sex TEXT CHECK(Sex IN ('男','女')) NOT NULL DEFAULT '男',\n  Age INT NOT NULL,\n  Address VARCHAR(50) NOT NULL,\n  Tel VARCHAR(20) NOT NULL,\n  PRIMARY KEY (Id)\n);\nINSERT INTO Work_lnfo VALUES\n(1,'张明','男',19,'北京市朝阳区','1234567'),\n(2,'李广','男',21,'北京市昌平区','2345678'),\n(3,'王丹','女',18,'湖南省永州市','3456789'),\n(4,'赵一枚','女',24,'浙江宁波市','4567890');\nCREATE TABLE studentinfo (\n  Number INT NOT NULL,\n  Name VARCHAR(20) NOT NULL,\n  Major VARCHAR(20),\n  age INT,\n  PRIMARY KEY (Number)\n);\nCREATE VIEW info_view(id,name,sex,address) AS\nSELECT Id, Name, Sex, Address FROM Work_lnfo WHERE Age > 20;\nCREATE VIEW college_view(student_num,student_name,student_age,department) AS\nSELECT Number, Name, Major, age FROM studentinfo;\n",
+      "tables": [
+        {
+          "name": "Work_lnfo",
+          "rows": 4,
+          "columns": [
+            "Id",
+            "Name",
+            "Sex",
+            "Age",
+            "Address",
+            "Tel"
+          ]
+        },
+        {
+          "name": "studentinfo",
+          "rows": 0,
+          "columns": [
+            "Number",
+            "Name",
+            "Major",
+            "age"
+          ]
+        }
+      ],
+      "presetIndexes": [],
+      "presetViews": [
+        "info_view（Age > 20，首次定义）",
+        "college_view（无 WHERE，首次定义）"
+      ]
+    }
+  ],
+  "supportLevel": "display-only",
+  "tasks": [
+    {
+      "label": "验证性实验 1–6",
+      "prompt": "建视图、查结构、通过视图更新基表、改视图、删视图"
+    },
+    {
+      "label": "设计性实验 1–5",
+      "prompt": "列重命名视图、通过视图插入、改视图筛选条件"
+    },
+    {
+      "label": "观察与思考 2 / 4",
+      "prompt": "WITH CHECK OPTION 的作用、哪些视图不可增删改"
+    }
+  ],
+  "sampleQueries": [
+    {
+      "label": "看看 Work_lnfo 表",
+      "sql": "SELECT * FROM Work_lnfo;",
+      "note": "schema 探查，不是任何题目的答案"
+    },
+    {
+      "label": "当前库有哪些视图",
+      "sql": "SELECT name AS 视图名 FROM sqlite_master WHERE type='view';",
+      "note": "schema 探查，不是任何题目的答案"
+    }
+  ],
+  "supportedRewriteRules": [
+    1,
+    2,
+    3,
+    11,
+    12
+  ],
+  "supportedRules": [],
+  "referenceClock": "2026-11-18",
+  "degradeReason": "本实验的教学要点就是「通过视图改基表」「改视图定义」「删视图」，参考答案里绝大多数读语句都依赖此前写操作改过的对象。本卡只读、不执行写操作，这些语句在预置状态上不可达。只读可达的部分里，大部分是标题横幅（SELECT '===== … ====='），实查询很少，不足以称为「支持本实验」。",
+  "unsupportedNotes": [
+    {
+      "rule": "ROW_COUNT_UNSUPPORTED",
+      "reason": "SELECT ROW_COUNT()：依赖上一条写操作的影响行数，只读工具不执行写操作，给不出该值"
+    },
+    {
+      "rule": "SHOW_CREATE_VIEW_UNSUPPORTED",
+      "reason": "MySQL 返回 4 列（View、Create View、character_set_client、collation_connection），建视图文本含 DEFINER/ALGORITHM/SQL SECURITY。SQLite 侧给不出等价值，也不合成假文本"
+    },
+    {
+      "rule": "VIEW_CHECK_OPTION_UNSUPPORTED",
+      "reason": "WITH LOCAL/CASCADED CHECK OPTION：SQLite 视图无此子句，预置时剥除。因此「通过视图写入被拒绝」（MySQL 报错 1369）这一教学要点无法在本工具重现"
+    },
+    {
+      "rule": "DESC_VIEW_FIDELITY",
+      "reason": "DESC 视图时，SQLite 不传播基表的 NOT NULL / ENUM 类型 / DEFAULT，故与 MySQL 输出存在真实差异（已知限制，未修）"
+    },
+    {
+      "rule": "WRITE_THROUGH_VIEW",
+      "reason": "UPDATE/INSERT/DELETE 通过视图改基表、ALTER VIEW、CREATE OR REPLACE VIEW、DROP VIEW：只读边界禁止执行，相关读语句一律标为「状态已变，不可核对」"
+    }
+  ]
+}

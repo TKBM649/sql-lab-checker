@@ -1,0 +1,90 @@
+{
+  "id": "ch09",
+  "chapter": "第9章",
+  "title": "数据库安全",
+  "dbName": "ems",
+  "source": "schema 与数据逐字取自教材源代码（D:/数据库/源代码/chapter09.sql），仅做 MySQL→SQLite 方言改写",
+  "schemas": [
+    {
+      "dbName": "ems",
+      "schemaSQL": "CREATE TABLE emp (\n  empno INT PRIMARY KEY,\n  ename VARCHAR(20) UNIQUE NOT NULL,\n  job VARCHAR(20) NOT NULL,\n  mgr INT,\n  sal DECIMAL(7,2),\n  comm DECIMAL(7,2),\n  deptno INT\n);\nINSERT INTO emp VALUES\n(9839,'刘一','董事长',NULL,6000,NULL,10),\n(9982,'陈二','经理',9839,3450,NULL,10),\n(9369,'张三','保洁',9902,900,NULL,20),\n(9566,'李四','经理',9839,3995,NULL,20),\n(9988,'王五','分析员',9566,4000,NULL,20),\n(9902,'赵六','分析员',9566,4000,NULL,20),\n(9499,'孙七','销售',9698,2600,300,30),\n(9521,'周八','销售',9698,2250,500,30),\n(9654,'吴九','销售',9698,2250,1400,30),\n(9844,'郑十','销售',9698,2500,0,30),\n(9900,'萧十一','保洁',9698,1050,NULL,30);\n",
+      "tables": [
+        {
+          "name": "emp",
+          "rows": 11,
+          "columns": [
+            "empno",
+            "ename",
+            "job",
+            "mgr",
+            "sal",
+            "comm",
+            "deptno"
+          ]
+        }
+      ],
+      "presetIndexes": [],
+      "presetViews": []
+    }
+  ],
+  "supportLevel": "partial",
+  "defaultSQL": "SELECT * FROM emp LIMIT 3;",
+  "tasks": [
+    {
+      "label": "9.1 数据备份与还原",
+      "prompt": "mysqldump、mysql 导入、source 命令"
+    },
+    {
+      "label": "9.2 用户管理",
+      "prompt": "创建 / 删除用户、修改密码、找回 root 密码"
+    },
+    {
+      "label": "9.3 权限管理",
+      "prompt": "GRANT / REVOKE、查看权限、SHOW GRANTS"
+    },
+    {
+      "label": "9.4 上机实践",
+      "prompt": "bms 库备份与店员账户授权"
+    }
+  ],
+  "sampleQueries": [
+    {
+      "label": "emp 表行数（模拟还原后）",
+      "sql": "SELECT COUNT(*) FROM emp;",
+      "note": "schema 探查，不是任何题目的答案"
+    },
+    {
+      "label": "看看 emp 表前 3 行",
+      "sql": "SELECT * FROM emp LIMIT 3;",
+      "note": "schema 探查，不是任何题目的答案"
+    }
+  ],
+  "supportedRewriteRules": [
+    1,
+    2,
+    3,
+    11,
+    12
+  ],
+  "supportedRules": [],
+  "referenceClock": "2026-11-18",
+  "degradeReason": "备份还原靠 mysqldump / mysql / source 命令行，用户与权限靠 mysql.user 等系统表、GRANT / REVOKE——SQLite 没有用户与权限模型，也没有导入导出命令行。本章可核对的是还原后的数据查询（预置 emp 表）；备份、用户与授权操作仅展示。",
+  "unsupportedNotes": [
+    {
+      "rule": "CLI_UNSUPPORTED",
+      "reason": "mysqldump、mysql -u … < 文件、source D:/backup/…、mysqladmin：客户端 / 命令行工具，浏览器沙箱无法执行。"
+    },
+    {
+      "rule": "GRANT_UNSUPPORTED",
+      "reason": "CREATE USER、GRANT、REVOKE、SET PASSWORD、ALTER USER：SQLite 没有用户、角色与权限模型，沙箱一律拒绝。"
+    },
+    {
+      "rule": "MYSQL_SYSTEM_TABLES",
+      "reason": "mysql.user / mysql.tables_priv / mysql.columns_priv / SHOW GRANTS：MySQL 系统库与权限表，SQLite 无对应数据。"
+    },
+    {
+      "rule": "PRESET_NOTE",
+      "reason": "预置的 emp 仅用于观察「还原后查询员工表」的数据形态，不代表已真正执行过备份还原。"
+    }
+  ]
+}

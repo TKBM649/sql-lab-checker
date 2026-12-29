@@ -1,0 +1,98 @@
+{
+  "id": "exp07",
+  "chapter": "实验七",
+  "title": "实验七 · 索引创建与管理",
+  "dbName": "job",
+  "source": "schema 与数据逐字取自教材源代码（D:/数据库/7/实验7_索引创建与管理_答案.sql），仅做 MySQL→SQLite 方言改写",
+  "schemas": [
+    {
+      "dbName": "job",
+      "schemaSQL": "CREATE TABLE userlogin (\n  id INTEGER PRIMARY KEY AUTOINCREMENT,\n  name VARCHAR(20) NOT NULL,\n  Password VARCHAR(20) NOT NULL,\n  info TEXT\n);\nCREATE TABLE information (\n  id INTEGER PRIMARY KEY AUTOINCREMENT,\n  Name VARCHAR(20) NOT NULL,\n  Sex VARCHAR(4) NOT NULL,\n  Birthday DATE,\n  Address VARCHAR(50),\n  Tel VARCHAR(20),\n  pic BLOB\n);\nCREATE INDEX index_userlogin ON userlogin(name);\nCREATE INDEX index_name ON information(name);\n",
+      "tables": [
+        {
+          "name": "userlogin",
+          "rows": 0,
+          "columns": [
+            "id",
+            "name",
+            "Password",
+            "info"
+          ]
+        },
+        {
+          "name": "information",
+          "rows": 0,
+          "columns": [
+            "id",
+            "Name",
+            "Sex",
+            "Birthday",
+            "Address",
+            "Tel",
+            "pic"
+          ]
+        }
+      ],
+      "presetIndexes": [
+        "index_userlogin ON userlogin(name)",
+        "index_name ON information(name)"
+      ],
+      "presetViews": []
+    }
+  ],
+  "supportLevel": "display-only",
+  "tasks": [
+    {
+      "label": "验证性实验 1–7",
+      "prompt": "前缀索引、复合索引、唯一索引、删除索引、查看表结构"
+    },
+    {
+      "label": "设计性实验 1–5",
+      "prompt": "workinfo 建表带降序唯一索引、改 MyISAM、全文索引"
+    }
+  ],
+  "sampleQueries": [
+    {
+      "label": "看看 information 表结构",
+      "sql": "DESC information;",
+      "note": "schema 探查，不是任何题目的答案"
+    },
+    {
+      "label": "两张表各有多少行",
+      "sql": "SELECT 'userlogin' AS 表, COUNT(*) AS 行数 FROM userlogin\nUNION ALL SELECT 'information', COUNT(*) FROM information;",
+      "note": "schema 探查，不是任何题目的答案"
+    }
+  ],
+  "supportedRewriteRules": [
+    1,
+    2,
+    3,
+    11,
+    12
+  ],
+  "supportedRules": [],
+  "referenceClock": "2026-11-18",
+  "degradeReason": "整份参考答案 0 条 SELECT、15 条 SHOW，每一条都依赖前一句 DDL 的执行结果。本卡只读、不执行 DDL，因此没有一条语句能在预置状态上核对。另：SHOW INDEX 的 PRIMARY 行（INTEGER rowid 主键 pragma_index_list 不产出）、Cardinality、Sub_part 在 SQLite 侧无法给出等价值。",
+  "unsupportedNotes": [
+    {
+      "rule": "USER_VAR_UNSUPPORTED",
+      "reason": "SET @s := IF((SELECT COUNT(*) FROM information_schema.STATISTICS …)>0, 'DROP INDEX …', 'DO 0') + PREPARE/EXECUTE/DEALLOCATE 各 4 次，属用户变量 + 动态 SQL，只读 SQLite 侧无法等价重现（§6.2 第 10 条）"
+    },
+    {
+      "rule": "FULLTEXT_UNSUPPORTED",
+      "reason": "ALTER TABLE workinfo ADD FULLTEXT INDEX index_ext (extra)：SQLite 的 FTS 是独立虚表机制，与 MySQL FULLTEXT 索引不等价"
+    },
+    {
+      "rule": "PREFIX_INDEX_UNSUPPORTED",
+      "reason": "CREATE INDEX … ON information (name(10))：SQLite 不支持前缀长度，预置时已剥除，索引语义与 MySQL 不同"
+    },
+    {
+      "rule": "ENGINE_UNSUPPORTED",
+      "reason": "ENGINE=MyISAM / InnoDB 转换：SQLite 无存储引擎概念，该步骤无对应事实可核对"
+    },
+    {
+      "rule": "SHOW_INDEX_TO_PRAGMA",
+      "reason": "SHOW INDEX 的 15 列可同名模拟，但 Cardinality/Sub_part/Packed 只能置 NULL，主键呈现也与 MySQL 不同——列名一致不等于值一致"
+    }
+  ]
+}

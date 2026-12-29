@@ -1,0 +1,11 @@
+{
+  "name": "SQL 实验核对台",
+  "short_name": "SQL核对台",
+  "description": "把你的 SQL 粘进来，它当场跑给你看，再告诉你哪里不对、为什么不对。",
+  "lang": "zh-CN",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f7f9",
+  "theme_color": "#2563eb"
+}

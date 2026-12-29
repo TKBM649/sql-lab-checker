@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>SQL 实验核对台 · 把哪里不对、为什么不对摆在你面前</title>
+<link rel="stylesheet" href="./assets/style.css">
+<link rel="manifest" href="./manifest.webmanifest">
+</head>
+<body>
+<header>
+  <h1>SQL 实验核对台</h1>
+  <p class="tagline">把你的 SQL 粘进来，它当场跑给你看，再告诉你这 300 行是怎么多出来的。</p>
+  <nav class="screen-nav" id="screenNav">
+    <button data-screen="1" class="active">首屏</button>
+    <button data-screen="2">选实验 · 粘贴</button>
+    <button data-screen="3">执行 · 结果</button>
+    <button data-screen="4">核对 · 诊断</button>
+    <button data-screen="5">导出</button>
+    <button id="benchToggle" class="bench-toggle" title="开发者：一屏展开全部面板">验证台模式</button>
+  </nav>
+  <p class="note">想了解实现？<a href="./how.html" class="link-btn">看看这个工具是怎么做的 →</a>　<a href="./?demo=partial" class="demo-shortcut link-btn">不想准备 SQL？载入示例 →</a></p>
+</header>
+
+<main>
+  <!-- 屏 1：首屏成品态（D6 壳 + 实测数字；D7 用 baseline 复跑校验快照）
+       读数条与前后对照表全部读自 landing-snapshot.json（真实执行产出），页面不写死任何数字。 -->
+  <section class="screen active" data-screen="1">
+    <div class="panel hero">
+      <div class="hero-stats" aria-label="下面这些数字由同一次真实执行产出">
+        <div class="stat"><b id="heroTableS">—</b><span>S 表行数</span></div>
+        <div class="stat"><b id="heroTableSC">—</b><span>SC 表行数</span></div>
+        <div class="stat stat-bad"><b id="heroRows">—</b><span>漏写连接条件的结果行数</span></div>
+        <div class="stat stat-ok"><b id="heroFixedRows">—</b><span>补上连接条件的结果行数</span></div>
+        <div class="stat"><b id="heroDiagCount">—</b><span>条诊断</span></div>
+      </div>
+      <div class="hero-compare">
+        <figure class="hero-card bad">
+          <figcaption><b>漏写连接条件</b><span class="diag-where">实验五风格，反面示例</span></figcaption>
+          <pre class="snippet" id="heroSql"></pre>
+          <div class="mini-wrap" id="heroWrongTable"></div>
+        </figure>
+        <figure class="hero-card good">
+          <figcaption><b>补上连接条件</b><span class="diag-where">诊断给出的最小改法</span></figcaption>
+          <pre class="snippet" id="heroFixedSql"></pre>
+          <div class="mini-wrap" id="heroFixedTable"></div>
+        </figure>
+      </div>
+      <p class="hero-compare-note" id="heroCompareNote"></p>
+      <div class="hero-result">
+        <div class="diag fatal" id="heroDiag">
+          <div class="diag-head"><span class="badge" id="heroRule"></span><b id="heroMsg"></b></div>
+          <p class="detail" id="heroEvidence"></p>
+          <p class="note" id="heroSuggestion"></p>
+        </div>
+      </div>
+      <p class="note" id="heroSource"></p>
+      <div class="actions hero-actions">
+        <button id="heroDemo" class="primary">运行这段示例</button>
+        <button id="heroToMine">换成我的 SQL</button>
+        <button id="heroExp06">从第 5 章的题开始</button>
+      </div>
+      <p class="demo-note">不用准备 SQL：点「运行这段示例」会用浏览器里的真实引擎重跑上面的查询，并直接进入核对页。</p>
+      <section id="onboard" class="onboard" aria-label="新手引导" hidden>
+        <div class="onboard-head">
+          <b>第一次用？按这 3 步</b>
+          <span class="onboard-tools">
+            <button id="onboardToggle" type="button" class="onboard-toggle" aria-expanded="false">展开</button>
+            <button id="onboardClose" type="button" class="onboard-close">跳过</button>
+          </span>
+        </div>
+        <div class="onboard-body">
+          <ol class="onboard-steps">
+            <li><span class="onboard-num">1</span><div><b>选一张章节卡</b><span>教材第 1–10 章各一张；没准备 SQL 也可以先看示例。</span></div></li>
+            <li><span class="onboard-num">2</span><div><b>粘你自己的 SQL</b><span>整段贴入，可选题干只用于判断 LIKE 与 COUNT 的意图。</span></div></li>
+            <li><span class="onboard-num">3</span><div><b>看结果与证据</b><span>结果表 + 每条诊断的探针数字；最后生成 Word 实验报告。</span></div></li>
+          </ol>
+          <div class="actions onboard-actions">
+            <button id="onboardDemo" type="button" class="primary">载入示例看诊断</button>
+            <button id="onboardMine" type="button">换成我的 SQL</button>
+            <span class="note">只在这台浏览器记一次「已看过」，不上传。</span>
+          </div>
+        </div>
+      </section>
+      <div class="quick-cases" aria-label="快速体验三种诊断">
+        <span>换一个错例直接看诊断：</span>
+        <button type="button" data-quick="cartesian">笛卡尔积</button>
+        <button type="button" data-quick="null">= NULL 陷阱</button>
+        <button type="button" data-quick="partial">三表漏连</button>
+      </div>
+      <div class="badges">
+        <span class="badge">SQL 不出浏览器</span>
+        <span class="badge">无需注册</span>
+        <span class="badge">一键生成 Word 报告</span>
+        <span class="badge">面向单课程实验</span>
+        <span class="badge" id="offlineBadge" hidden>加载后可离线</span>
+      </div>
+      <p class="note hero-stance">不替你写 SQL、不给答案、不给分数——只把「哪里不对、为什么不对」摆在你面前，每条结论都带实测证据。</p>
+    </div>
+  </section>
+
+  <!-- 屏 2：选实验 + 粘贴 -->
+  <section class="screen" data-screen="2">
+    <div class="panel">
+      <div class="demo-entry">
+        <div class="demo-entry-copy">
+          <b>第一次来，没准备 SQL？</b>
+          <span>载入内置错例「三表漏连」，直接看 180 行结果、笛卡尔积证据和最小改法。</span>
+        </div>
+        <button id="editorDemoBtn" type="button">载入示例并运行</button>
+      </div>
+      <h2>选一个实验</h2>
+      <div id="coverageSummary" class="coverage-summary" aria-live="polite"></div>
+      <details id="coverageDetail" class="coverage-detail">
+        <summary>覆盖矩阵：10 章分别能做什么（可核对 / 部分 / 仅展示）</summary>
+        <div id="coverageTable"></div>
+        <p class="note">「部分可核对」表示查询语句能真实执行，但本章的主体操作（存储程序、备份还原、用户权限）SQLite 给不出等价物，逐条明示而不伪造。按教材第 1–10 章各一张卡：4 张可写沙箱（第 2、3、6、7 章，DDL/DML/事务真实执行在浏览器内存库）、3 张完整查询核对（第 4、5、10 章）、2 张部分可核对（第 8、9 章）、1 张仅展示（第 1 章安装配置）。10 章里有 9 章至少能核对一条查询。</p>
+      </details>
+      <div id="expCards" class="exp-cards"></div>
+      <div id="displayOnly" hidden></div>
+    </div>
+    <div class="panel" id="pastePanel">
+      <div class="meta">
+        <span>章节：<select id="expSel">
+          <option value="ch01">第1章 安装与配置（仅展示）</option>
+          <option value="ch02">第2章 数据库与数据表（沙箱）</option>
+          <option value="ch03">第3章 数据操作（沙箱）</option>
+          <option value="exp05">第4章 单表查询</option>
+          <option value="exp06">第5章 多表查询</option>
+          <option value="ch06">第6章 索引与视图（沙箱）</option>
+          <option value="ch07">第7章 事务（沙箱）</option>
+          <option value="ch08">第8章 存储过程与函数（部分可核对）</option>
+          <option value="ch09">第9章 数据库安全（部分可核对）</option>
+          <option value="ch10">第10章 综合项目：云图书管理系统</option>
+          <option value="exp07" hidden>exp07 · 索引（旧卡，仅验证台）</option>
+          <option value="exp08" hidden>exp08 · 视图（旧卡，仅验证台）</option>
+        </select></span>
+        <span>SQLite：<b id="ver">—</b></span>
+        <span>行数：<b id="rowCount">—</b></span>
+        <span>耗时：<b id="elapsed">—</b></span>
+        <span>分句：<b id="stmtCount">—</b></span>
+        <span id="truncFlag" hidden>已截断显示</span>
+      </div>
+      <div id="sandboxPanel" class="sandbox-box" hidden>
+        <p class="note" id="sandboxBanner"></p>
+        <ul id="sandboxNotes"></ul>
+        <div class="actions">
+          <button id="sbResetBtn">重置沙箱（丢弃本次建的表与数据）</button>
+          <span class="note">写操作只发生在浏览器内存沙箱里，不连接任何真实数据库；刷新或重置即丢弃。</span>
+        </div>
+      </div>
+      <label class="prompt-row">题目要求（选填）<input id="promptBox" type="text" placeholder="如：有多少学生选课 / 查询姓张的同学。不填也能运行"><span class="prompt-help">只影响两条规则：LIKE 需要「开头 / 包含」意图，COUNT 需要人数口径（如「多少名学生」）。其余规则不依赖题干。</span></label>
+      <textarea id="sql" spellcheck="false" rows="7" placeholder="把你的 SQL 整段贴进来（支持多句，默认展示最后一条 SELECT 的结果）">SELECT * FROM S;</textarea>
+      <details id="refBox">
+        <summary>参考 SQL 等价比对（可选，默认折叠；不内置任何题目的答案）</summary>
+        <textarea id="refSql" spellcheck="false" rows="3" placeholder="粘入你自己的参考写法，运行后先判等价再诊断"></textarea>
+      </details>
+      <details id="completeBox">
+        <summary>表 / 列补全（点选插入光标处；移动端隐藏，纯 textarea 输入）</summary>
+        <div id="completeChips"></div>
+      </details>
+      <div class="actions">
+        <button id="runBtn" class="primary" title="快捷键：Ctrl/⌘ + Enter">运行</button>
+        <span class="kbd-hint">Ctrl/⌘ + Enter</span>
+        <button id="probeBtn">探针框架自检</button>
+        <span id="status"></span>
+      </div>
+      <details class="demo-cases">
+        <summary>等价演示与 10 条错例（反面示例，非答案）</summary>
+        <div class="cases" id="pairCases"></div>
+        <div class="cases" id="d5Cases"></div>
+        <div id="quizWrap" class="quiz-wrap" hidden></div>
+      </details>
+      <details class="dev-cases">
+        <summary>开发者验证用例（D1 执行层 / D3 报错与闸门）</summary>
+        <div class="cases" id="d1Cases">
+          <span>D1 执行层：</span>
+          <button data-case="rows10">S 表 10 行</button>
+          <button data-case="empty">0 行仍带列名</button>
+          <button data-case="multi">多句报错定位</button>
+          <button data-case="readonly">只读拒绝写操作</button>
+          <button data-case="attach">拒绝 ATTACH</button>
+          <button data-case="literal">字符串含 attach 不误拒</button>
+          <button data-case="cap">6000 行截断</button>
+          <button data-case="timeout">超时 terminate 重建</button>
+        </div>
+        <div class="cases" id="d3Cases">
+          <span>D3 报错九条：</span>
+          <button data-case="e_table">表不存在</button>
+          <button data-case="e_column">列不存在</button>
+          <button data-case="e_ambiguous">列歧义</button>
+          <button data-case="e_agg">聚合位置错</button>
+          <button data-case="e_group">GROUP BY 序号</button>
+          <button data-case="e_syntax">语法错误</button>
+          <button data-case="e_limit">LIMIT 位置</button>
+          <button data-case="e_incomplete">未闭合</button>
+          <button data-case="e_func">MySQL 专有函数</button>
+        </div>
+        <div class="cases" id="d3bCases">
+          <span>D3 定位与闸门：</span>
+          <button data-case="e_offset">改写后偏移映回原文</button>
+          <button data-case="e_index">拒绝句不占引擎序号</button>
+          <button data-case="e_comment">纯注释块不成句</button>
+          <button data-case="e_use">USE 拒绝但查询照跑</button>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- 屏 3：执行与结果 -->
+  <section class="screen" data-screen="3">
+    <div class="panel">
+      <h2>结果</h2>
+      <div id="resultEmpty" class="empty-state" hidden></div>
+      <div id="tableWrap">
+        <div class="result-idle" id="resultIdle">
+          <p>还没有运行结果。</p>
+          <button type="button" data-quick="partial">载入示例并运行</button>
+        </div>
+      </div>
+    </div>
+    <div class="panel" id="sandboxResult" hidden>
+      <h2>沙箱执行日志 <span class="count" id="sbLogCount">0</span></h2>
+      <div class="meta">
+        <span>影响行数：<b id="sbAffected">—</b></span>
+        <span>事务：<b id="sbTx">—</b></span>
+      </div>
+      <div id="sbLog"></div>
+      <h2>沙箱当前结构 <span class="count" id="sbObjCount">0</span></h2>
+      <div id="sbSchema"></div>
+    </div>
+    <div class="panel" id="equivPanel">
+      <h2>等价判定</h2>
+      <div id="equiv"></div>
+    </div>
+    <div class="panel">
+      <h2>本次已自动改写 <span class="count" id="rwCount">0</span></h2>
+      <div id="rewrites"></div>
+      <h2>明示不支持 <span class="count" id="usCount">0</span></h2>
+      <div id="unsupported"></div>
+    </div>
+    <div class="panel">
+      <h2>运行历史（会话内最近 5 次，刷新即失） <span class="count" id="histCount">0</span>
+        <button id="histExportBtn" class="hist-export" title="把本页内存里的运行记录导出为 JSON（不含结果行数据）">导出 JSON</button></h2>
+      <div id="history"></div>
+      <div id="pairSection">
+        <h2>修正对照（标记对，否则首末）</h2>
+        <div id="pairView"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 屏 4：结果与诊断同屏（核心） -->
+  <section class="screen" data-screen="4">
+    <div class="review-layout">
+      <div class="panel review-result">
+        <div class="review-result-head">
+          <div>
+            <h2>本次结果 <span class="count" id="reviewRows">—</span></h2>
+            <p class="note">左侧是真实执行结果，右侧是对应的证据诊断。</p>
+            <p class="demo-hint" id="demoHint" hidden></p>
+          </div>
+          <button id="editSqlBtn" type="button">返回改 SQL</button>
+        </div>
+        <div id="reviewEmpty" class="empty-state">
+          <p>运行后会在这里并排显示结果与诊断。</p>
+          <button type="button" data-quick="partial">载入示例看诊断</button>
+        </div>
+        <div id="reviewTableWrap"></div>
+      </div>
+      <div class="review-side">
+        <div class="panel">
+          <h2>诊断 <span class="count" id="diagCount">0</span></h2>
+          <div id="diags"></div>
+          <h2>证据门拦下 <span class="count" id="supCount">0</span></h2>
+          <div id="suppressed"></div>
+        </div>
+        <div class="panel" id="probePanel">
+          <h2>探针 <span class="count" id="probeCount">0</span></h2>
+          <div id="probeBudget" class="meta"></div>
+          <div id="probes"></div>
+        </div>
+        <div class="panel" id="learnPanel">
+          <h2>你会学到什么 <span class="count">10</span></h2>
+          <p class="note">每条诊断规则对应一个学习点；上面的错例闯关先猜现象，这里的规则就是答案背后的原理。</p>
+          <div id="learnPoints"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 屏 5：导出（以本校模板生成 Word 报告；Markdown 备用） -->
+  <section class="screen" data-screen="5">
+    <div class="panel">
+      <h2>导出实验报告</h2>
+      <p class="ok">以本校模板为基底<b>生成 Word 报告</b>：三节骨架、页脚与页面设置完全继承；只写可验证事实，主观心得留空。</p>
+      <div class="export-skeleton">
+        <div class="export-sec"><b>程序设计</b><p class="note">我的 SQL（代码片段样式）+ 自动改写说明 + 涉及的表与列</p></div>
+        <div class="export-sec"><b>实验结果</b><p class="note">结果表（前 50 行）+ 诊断表 + 修正对照 + 结果解读 + 预留插图段</p></div>
+        <div class="export-sec"><b>实验总结</b><p class="note">[生成执行事实陈述] + 收获/局限留空</p></div>
+      </div>
+      <div class="actions">
+        <button id="factBtn">生成执行事实陈述</button>
+        <button id="exportBtn" class="primary">生成 Word 报告</button>
+        <button id="mdBtn">导出 Markdown</button>
+      </div>
+      <p class="note">生成前自动校验：模板说明灰框已删、残留占位符 = 0、宽表只导前 8 列。模板加载失败时退回 Markdown。</p>
+      <div id="factPreview" class="fact-preview" hidden></div>
+      <p id="exportStatus" class="meta"></p>
+    </div>
+  </section>
+</main>
+
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

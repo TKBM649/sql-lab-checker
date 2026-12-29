@@ -1,0 +1,142 @@
+{
+  "id": "ch10",
+  "chapter": "第10章",
+  "title": "综合项目：云图书管理系统",
+  "dbName": "cl",
+  "source": "schema 与数据逐字取自教材源代码（D:/数据库/源代码/chapter10/cloudlibrary.sql），仅做 MySQL→SQLite 方言改写",
+  "schemas": [
+    {
+      "dbName": "cl",
+      "schemaSQL": "CREATE TABLE book (\n  id INTEGER PRIMARY KEY AUTOINCREMENT,\n  name TEXT, press TEXT, author TEXT, pagination INT, price REAL,\n  uploadtime TEXT, status TEXT DEFAULT '0',\n  borrower TEXT, borrowtime TEXT, returntime TEXT\n);\nINSERT INTO book (id,name,press,author,pagination,price,uploadtime,status,borrower,borrowtime,returntime) VALUES\n(1,'Java基础案例教程（第2版）','人民邮电出版社','传智播客',291,59.00,'2020-12-11','0','',NULL,NULL),\n(2,'挪威的森林','上海译文出版社','村上春树',380,34.00,'2020-12-12','0','',NULL,NULL),\n(4,'JavaWeb程序设计任务教程','人民邮电出版社','传智播客',419,56.00,'2020-12-14','0',NULL,NULL,NULL),\n(5,'Java基础入门（第2版）','清华大学出版社','传智播客',413,59.00,'2020-12-15','0',NULL,NULL,NULL),\n(6,'SpringCloud微服务架构开发','人民邮电出版社','传智播客',196,43.00,'2020-12-16','0',NULL,NULL,NULL),\n(7,'SpringBoot企业级开发教程','人民邮电出版社','传智播客',270,56.00,'2020-12-17','0',NULL,NULL,NULL),\n(8,'Spark大数据分析与实战','清华大学出版社','传智播客',228,49.00,'2020-12-18','0',NULL,NULL,NULL),\n(10,'边城','武汉出版社','沈从文',368,26.00,'2020-12-20','1','黑马程序员','2021-08-06','2021-08-13'),\n(12,'自在独行','长江文艺出版社','贾平凹',320,39.00,'2020-12-22','0','',NULL,NULL),\n(13,'沉默的巡游','南海出版公司','东野圭吾',400,59.00,'2020-12-23','0',char(13)||char(10),NULL,NULL),\n(17,'围城','人民文学出版社','钱钟书',382,24.80,'2021-08-19','3',NULL,NULL,NULL);\nCREATE TABLE book_copy1 (\n  id INTEGER PRIMARY KEY AUTOINCREMENT,\n  name TEXT, press TEXT, author TEXT, pagination INT, price REAL,\n  uploadtime TEXT, status TEXT DEFAULT '0',\n  borrower TEXT, borrowtime TEXT, returntime TEXT\n);\nINSERT INTO book_copy1 (id,name,press,author,pagination,price,uploadtime,status,borrower,borrowtime,returntime) VALUES\n(1,'Java基础案例教程（第2版）','人民邮电出版社','传智播客',291,59,'2020-12-11','0','','',''),\n(2,'挪威的森林','上海译文出版社','村上春树',380,34,'2020-12-12','1','张三','2021-08-06','2021-08-12'),\n(4,'JavaWeb程序设计任务教程','人民邮电出版社','传智播客',419,56,'2020-12-14','0',NULL,NULL,NULL),\n(5,'Java基础入门（第2版）','清华大学出版社','传智播客',413,59,'2020-12-15','0',NULL,NULL,NULL),\n(6,'SpringCloud微服务架构开发','人民邮电出版社','传智播客',196,43,'2020-12-16','0',NULL,NULL,NULL),\n(7,'SpringBoot企业级开发教程','人民邮电出版社','传智播客',270,56,'2020-12-17','0',NULL,NULL,NULL),\n(8,'Spark大数据分析与实战','清华大学出版社','传智播客',228,49,'2020-12-18','0',NULL,NULL,NULL),\n(10,'边城','武汉出版社','沈从文',368,26,'2020-12-20','1','黑马程序员','2021-08-06','2021-08-13'),\n(12,'自在独行','长江文艺出版社','贾平凹',320,39,'2020-12-22','0',NULL,NULL,NULL),\n(13,'沉默的巡游','南海出版公司','东野圭吾',400,59,'2020-12-23','0','','','');\nCREATE TABLE record (\n  id INTEGER PRIMARY KEY AUTOINCREMENT,\n  bookname TEXT, borrower TEXT, borrowtime DATE, remandtime DATE\n);\nINSERT INTO record (id,bookname,borrower,borrowtime,remandtime) VALUES\n(28,'Java基础案例教程（第2版）','张三','2021-08-20','2021-08-20'),\n(29,'自在独行','黑马程序员','2021-08-19','2021-10-19'),\n(30,'挪威的森林','张三','2021-08-20','2021-10-19');\nCREATE TABLE record_copy1_copy1 (\n  id INTEGER PRIMARY KEY AUTOINCREMENT,\n  bookname TEXT, bookisbn TEXT, borrower TEXT, borrowtime TEXT, remandtime TEXT\n);\nINSERT INTO record_copy1_copy1 (id,bookname,bookisbn,borrower,borrowtime,remandtime) VALUES\n(23,'Java基础案例教程（第2版）','9787115547477','张三','2020-12-21','2020-12-21'),\n(24,'沉默的巡游','9787544280662','张三','2020-12-11','2021-01-06'),\n(25,'沉默的巡游','9787544280662','张三','2012-12-11','2021-08-06'),\n(26,'Java基础案例教程（第2版）','9787115547477','张三','2021-08-06','2021-08-06');\nCREATE TABLE user (\n  id INTEGER PRIMARY KEY AUTOINCREMENT,\n  name TEXT, password TEXT, email TEXT, role TEXT, status TEXT\n);\nINSERT INTO user (id,name,password,email,role,status) VALUES\n(1,'黑马程序员','','itheima@itcast.cn','ADMIN','0'),\n(2,'张三','','zhangsan@itcast.cn','USER','0');\n",
+      "tables": [
+        {
+          "name": "book",
+          "rows": 11,
+          "columns": [
+            "id",
+            "name",
+            "press",
+            "author",
+            "pagination",
+            "price",
+            "uploadtime",
+            "status",
+            "borrower",
+            "borrowtime",
+            "returntime"
+          ]
+        },
+        {
+          "name": "book_copy1",
+          "rows": 10,
+          "columns": [
+            "id",
+            "name",
+            "press",
+            "author",
+            "pagination",
+            "price",
+            "uploadtime",
+            "status",
+            "borrower",
+            "borrowtime",
+            "returntime"
+          ]
+        },
+        {
+          "name": "record",
+          "rows": 3,
+          "columns": [
+            "id",
+            "bookname",
+            "borrower",
+            "borrowtime",
+            "remandtime"
+          ]
+        },
+        {
+          "name": "record_copy1_copy1",
+          "rows": 4,
+          "columns": [
+            "id",
+            "bookname",
+            "bookisbn",
+            "borrower",
+            "borrowtime",
+            "remandtime"
+          ]
+        },
+        {
+          "name": "user",
+          "rows": 2,
+          "columns": [
+            "id",
+            "name",
+            "password",
+            "email",
+            "role",
+            "status"
+          ]
+        }
+      ],
+      "presetIndexes": [],
+      "presetViews": []
+    }
+  ],
+  "supportLevel": "full",
+  "tasks": [
+    {
+      "label": "项目库结构",
+      "prompt": "book / book_copy1 / record / record_copy1_copy1 / user 五张表"
+    },
+    {
+      "label": "单表与统计",
+      "prompt": "按出版社、状态、价格区间统计图书"
+    },
+    {
+      "label": "多表查询",
+      "prompt": "借阅记录与图书、用户关联"
+    }
+  ],
+  "sampleQueries": [
+    {
+      "label": "看看有哪些表",
+      "sql": "SHOW TABLES;",
+      "note": "schema 探查，不是任何题目的答案"
+    },
+    {
+      "label": "图书表行数",
+      "sql": "SELECT COUNT(*) AS 图书数 FROM book;",
+      "note": "schema 探查，不是任何题目的答案"
+    },
+    {
+      "label": "看看图书表结构",
+      "sql": "DESC book;",
+      "note": "schema 探查，不是任何题目的答案"
+    }
+  ],
+  "supportedRewriteRules": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+  ],
+  "supportedRules": [
+    "CARTESIAN",
+    "LIKE_PATTERN",
+    "EMPTY_RESULT",
+    "COUNT_SCOPE",
+    "ORDER_LIMIT",
+    "ERROR_TRANSLATE"
+  ],
+  "referenceClock": "2026-11-18",
+  "pasteHint": "本章是综合项目的真实库（cl）：可以直接对 5 张表写查询；建议先 SHOW TABLES / DESC 看清结构，再写统计与多表查询。"
+}

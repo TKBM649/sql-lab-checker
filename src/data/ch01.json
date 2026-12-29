@@ -1,0 +1,47 @@
+{
+  "id": "ch01",
+  "chapter": "第1章",
+  "title": "安装与配置",
+  "dbName": "mysql",
+  "source": "schema 与数据逐字取自教材源代码（D:/数据库/源代码/chapter01.txt），仅做 MySQL→SQLite 方言改写",
+  "schemas": [],
+  "supportLevel": "display-only",
+  "tasks": [
+    {
+      "label": "1.6 安装与配置",
+      "prompt": "安装/卸载服务、初始化、启动停止、登录退出、修改 root 密码"
+    }
+  ],
+  "sampleQueries": [
+    {
+      "label": "看看内核版本（如实是 SQLite 版本）",
+      "sql": "SELECT VERSION();",
+      "note": "schema 探查，不是任何题目的答案"
+    },
+    {
+      "label": "看看当前库标签",
+      "sql": "SHOW DATABASES;",
+      "note": "schema 探查，不是任何题目的答案"
+    }
+  ],
+  "supportedRewriteRules": [
+    1
+  ],
+  "supportedRules": [],
+  "referenceClock": "2026-11-18",
+  "degradeReason": "本章讲 MySQL 的安装、服务管理与登录：mysqld -install、net start、mysql -u root 都是操作系统命令行，不是可在浏览器里执行的 SQL；唯一的 SQL 是 ALTER USER 改密码，属于 MySQL 用户体系。本工具只展示清单，不做假执行。",
+  "unsupportedNotes": [
+    {
+      "rule": "OS_COMMAND",
+      "reason": "mysqld -install / -remove / --initialize、net start/stop、mysql -u root -p、exit/quit：操作系统命令与客户端命令，浏览器沙箱无法执行。"
+    },
+    {
+      "rule": "MYSQL_USER_MODEL",
+      "reason": "ALTER USER 'root'@'localhost' IDENTIFIED BY …：MySQL 的用户与密码体系，SQLite 没有用户模型，沙箱无法等价重现。"
+    },
+    {
+      "rule": "VERSION_DIFF",
+      "reason": "本章的版本语境是 MySQL 8.0；本工具内核是 SQLite，SELECT VERSION() 会如实体检为 SQLite 版本号，不会冒充 MySQL。"
+    }
+  ]
+}

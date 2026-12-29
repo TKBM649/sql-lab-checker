@@ -1,0 +1,70 @@
+{
+  "id": "ch02",
+  "chapter": "第2章",
+  "title": "数据库与数据表的基本操作",
+  "dbName": "itcast",
+  "source": "schema 与数据逐字取自教材源代码（D:/数据库/源代码/chapter02.sql），仅做 MySQL→SQLite 方言改写",
+  "schemas": [
+    {
+      "dbName": "itcast",
+      "schemaSQL": "",
+      "tables": [],
+      "presetIndexes": [],
+      "presetViews": []
+    }
+  ],
+  "supportLevel": "full",
+  "tasks": [
+    {
+      "label": "2.1 数据库操作",
+      "prompt": "创建 / 查看 / 选择 / 修改 / 删除数据库"
+    },
+    {
+      "label": "2.3 数据表基本操作",
+      "prompt": "建表、查看表结构、改名、加列删列、删表"
+    },
+    {
+      "label": "2.4 表的约束",
+      "prompt": "非空、唯一、主键、默认值"
+    },
+    {
+      "label": "2.6 上机实践",
+      "prompt": "bms 库 user / book / record 三张表"
+    }
+  ],
+  "sampleQueries": [
+    {
+      "label": "看看当前库标签",
+      "sql": "SHOW DATABASES;",
+      "note": "schema 探查，不是任何题目的答案"
+    },
+    {
+      "label": "看看沙箱里有哪些表（建表后）",
+      "sql": "SHOW TABLES;",
+      "note": "schema 探查，不是任何题目的答案"
+    },
+    {
+      "label": "看看表结构（建表后）",
+      "sql": "DESC tb_dept;",
+      "note": "schema 探查，不是任何题目的答案"
+    }
+  ],
+  "supportedRewriteRules": [
+    1,
+    2,
+    3,
+    11,
+    12
+  ],
+  "supportedRules": [],
+  "referenceClock": "2026-11-18",
+  "mode": "sandbox",
+  "defaultSQL": "SHOW DATABASES;",
+  "pasteHint": "沙箱是空库：按教材顺序粘贴 CREATE DATABASE / USE / CREATE TABLE，表会真实建出来；用 SHOW TABLES、DESC、SHOW CREATE TABLE 查看结果。",
+  "sandboxNotes": [
+    "CREATE / DROP / ALTER DATABASE 与 USE 只记录库标签，不产生建库或切库效果（SQLite 单库）。",
+    "ALTER TABLE … MODIFY、CHANGE 新旧列名相同、ADD / DROP PRIMARY KEY 在 SQLite 需要重建表，会明标「沙箱给不出」而不是报语法错；CHANGE 旧名 新名 只保留改名效果。",
+    "自增列（AUTO_INCREMENT）会改写成 SQLite 的 INTEGER PRIMARY KEY，主键值仍自动生成。",
+    "切换实验或点「重置沙箱」会丢弃本章建的库表，回到空库。"
+  ]
+}

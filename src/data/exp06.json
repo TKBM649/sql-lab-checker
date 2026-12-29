@@ -1,0 +1,193 @@
+{
+  "id": "exp06",
+  "chapter": "第5章",
+  "title": "实验六 · 联合查询",
+  "dbName": "jxgl",
+  "source": "schema 与数据逐字取自教材源代码（D:/数据库/6/实验6_联合查询_答案.sql（另含教材 chapter05 的 emp / dept / book / user 数据）），仅做 MySQL→SQLite 方言改写",
+  "schemas": [
+    {
+      "dbName": "jxgl",
+      "schemaSQL": "CREATE TABLE S (SNO VARCHAR(3), SNAME VARCHAR(10));\nINSERT INTO S (SNO,SNAME) VALUES\n('1','赵一'),('2','钱二'),('3','孙三'),('4','李四'),('5','王五'),('6','张六');\nCREATE TABLE C (CNO VARCHAR(3), CNAME VARCHAR(30), CTEACHER VARCHAR(10));\nINSERT INTO C (CNO,CNAME,CTEACHER) VALUES\n('1','语文','语文老师'),('2','数学','数学老师'),('3','英语','英语老师'),\n('4','历史','历史老师'),('5','地理','地理老师'),('6','生物','生物老师');\nCREATE TABLE SC (SNO VARCHAR(3), CNO VARCHAR(3), SCGRADE FLOAT);\nINSERT INTO SC (SNO,CNO,SCGRADE) VALUES\n('1','1',11),('1','2',12),('1','3',13),('1','4',14),\n('1','5',15),('1','6',16),('2','1',21),('2','2',22),\n('2','3',23),('3','4',34),('3','5',35),('3','6',36),\n('4','1',41),('4','2',42),('5','3',53),('5','4',54);\n\nCREATE TABLE emp (\n  empno INT PRIMARY KEY,\n  ename VARCHAR(20) UNIQUE NOT NULL,\n  job VARCHAR(20) NOT NULL,\n  mgr INT,\n  sal DECIMAL(7,2),\n  comm DECIMAL(7,2),\n  deptno INT\n);\nINSERT INTO emp VALUES\n(9839,'刘一','董事长',NULL,6000,NULL,10),\n(9982,'陈二','经理',9839,3450,NULL,10),\n(9369,'张三','保洁',9902,900,NULL,20),\n(9566,'李四','经理',9839,3995,NULL,20),\n(9988,'王五','分析员',9566,4000,NULL,20),\n(9902,'赵六','分析员',9566,4000,NULL,20),\n(9499,'孙七','销售',9698,2600,300,30),\n(9521,'周八','销售',9698,2250,500,30),\n(9654,'吴九','销售',9698,2250,1400,30),\n(9844,'郑十','销售',9698,2500,0,30),\n(9900,'萧十一','保洁',9698,1050,NULL,30);\n\nCREATE TABLE dept (\n  deptno INT PRIMARY KEY,\n  dname VARCHAR(20) UNIQUE\n);\nINSERT INTO dept VALUES (10,'总裁办'),(20,'研究院'),(30,'销售部'),(40,'运营部');\n\nCREATE TABLE user (\n  id INTEGER PRIMARY KEY AUTOINCREMENT,\n  name VARCHAR(20) NOT NULL UNIQUE,\n  state CHAR(1) NOT NULL DEFAULT 0\n);\nCREATE TABLE book (\n  id INTEGER PRIMARY KEY AUTOINCREMENT,\n  name VARCHAR(20) NOT NULL UNIQUE,\n  price DECIMAL(6,2) NOT NULL,\n  upload_time DATETIME NOT NULL,\n  borrower_id INT,\n  borrow_time DATETIME,\n  state CHAR(1) NOT NULL DEFAULT 0\n);\nCREATE TABLE record (\n  id INTEGER PRIMARY KEY AUTOINCREMENT,\n  book_id INT NOT NULL,\n  borrower_id INT NOT NULL,\n  borrow_time DATETIME NOT NULL,\n  remand_time DATETIME NOT NULL\n);\n\nINSERT INTO user (name,state) VALUES ('张三',0),('李四',0);\nINSERT INTO book (name,price,upload_time,borrower_id,borrow_time,state) VALUES\n('Java基础入门（第3版）',53.10,'2026-11-18 00:00:00',NULL,NULL,0),\n('三国演义',62.10,'2026-11-18 00:00:00',NULL,NULL,2),\n('MySQL数据库入门',36.00,'2026-11-18 00:00:00',1,'2026-11-18 00:00:00',1),\n('JavaWeb程序开发入门',44.10,'2026-11-18 00:00:00',NULL,NULL,0),\n('西游记',53.10,'2026-11-18 00:00:00',NULL,NULL,0),\n('水浒传',59.40,'2026-11-18 00:00:00',NULL,NULL,2);\n",
+      "tables": [
+        {
+          "name": "S",
+          "rows": 6,
+          "columns": [
+            "SNO",
+            "SNAME"
+          ]
+        },
+        {
+          "name": "C",
+          "rows": 6,
+          "columns": [
+            "CNO",
+            "CNAME",
+            "CTEACHER"
+          ]
+        },
+        {
+          "name": "SC",
+          "rows": 16,
+          "columns": [
+            "SNO",
+            "CNO",
+            "SCGRADE"
+          ]
+        },
+        {
+          "name": "emp",
+          "rows": 11,
+          "columns": [
+            "empno",
+            "ename",
+            "job",
+            "mgr",
+            "sal",
+            "comm",
+            "deptno"
+          ]
+        },
+        {
+          "name": "dept",
+          "rows": 4,
+          "columns": [
+            "deptno",
+            "dname"
+          ]
+        },
+        {
+          "name": "user",
+          "rows": 2,
+          "columns": [
+            "id",
+            "name",
+            "state"
+          ]
+        },
+        {
+          "name": "book",
+          "rows": 6,
+          "columns": [
+            "id",
+            "name",
+            "price",
+            "upload_time",
+            "borrower_id",
+            "borrow_time",
+            "state"
+          ]
+        },
+        {
+          "name": "record",
+          "rows": 0,
+          "columns": [
+            "id",
+            "book_id",
+            "borrower_id",
+            "borrow_time",
+            "remand_time"
+          ]
+        }
+      ],
+      "presetIndexes": [],
+      "presetViews": []
+    },
+    {
+      "dbName": "jwgl",
+      "schemaSQL": "CREATE TABLE student (\n  SNO INT PRIMARY KEY, SNAME VARCHAR(10), Sex VARCHAR(4),\n  birthday YEAR, bumen VARCHAR(20), address VARCHAR(50)\n);\nINSERT INTO student VALUES\n(901,'张军','男',1985,'计算机系','北京市海淀区'),\n(902,'张超','男',1986,'中文系','北京市昌平区'),\n(903,'张美','女',1990,'中文系','湖南省永州市'),\n(904,'李五一','男',1990,'英语系','辽宁省阜新市'),\n(905,'王芳','女',1991,'英语系','福建省厦门市'),\n(906,'王桂','男',1988,'计算机系','湖南省衡阳市');\nCREATE TABLE score (\n  Id INTEGER PRIMARY KEY AUTOINCREMENT,\n  Stu_id INT, C_name VARCHAR(20), grade FLOAT\n);\nINSERT INTO score (Stu_id,C_name,grade) VALUES\n(901,'计算机',98),(901,'英语',80),(902,'计算机',65),(902,'中文',88),\n(903,'中文',95),(904,'计算机',70),(904,'英语',92),(905,'英语',94),\n(906,'计算机',90),(906,'英语',85);\n",
+      "tables": [
+        {
+          "name": "student",
+          "rows": 6,
+          "columns": [
+            "SNO",
+            "SNAME",
+            "Sex",
+            "birthday",
+            "bumen",
+            "address"
+          ]
+        },
+        {
+          "name": "score",
+          "rows": 10,
+          "columns": [
+            "Id",
+            "Stu_id",
+            "C_name",
+            "grade"
+          ]
+        }
+      ],
+      "presetIndexes": [],
+      "presetViews": []
+    }
+  ],
+  "supportLevel": "full",
+  "tasks": [
+    {
+      "label": "第一题 1–5",
+      "prompt": "jxgl：NOT EXISTS、HAVING、双 EXISTS、关系除法"
+    },
+    {
+      "label": "第二题 (1)–(18)",
+      "prompt": "jwgl：DESC、分页、区间、分组、连接、UNION、LIKE"
+    },
+    {
+      "label": "教材 5.1–5.4",
+      "prompt": "emp / dept 连接与子查询；book / user 多表实践"
+    }
+  ],
+  "sampleQueries": [
+    {
+      "label": "看看 student 表前 3 行",
+      "sql": "SELECT SNO, SNAME FROM student LIMIT 3;",
+      "note": "schema 探查，不是任何题目的答案"
+    },
+    {
+      "label": "两个库各表行数",
+      "sql": "SELECT 'S' AS 表, COUNT(*) AS 行数 FROM S\nUNION ALL SELECT 'SC', COUNT(*) FROM SC\nUNION ALL SELECT 'student', COUNT(*) FROM student\nUNION ALL SELECT 'score', COUNT(*) FROM score;",
+      "note": "schema 探查，不是任何题目的答案"
+    },
+    {
+      "label": "看看教材 dept 表",
+      "sql": "SELECT * FROM dept;",
+      "note": "schema 探查，不是任何题目的答案"
+    },
+    {
+      "label": "看看 emp 表前 5 行",
+      "sql": "SELECT * FROM emp LIMIT 5;",
+      "note": "schema 探查，不是任何题目的答案"
+    }
+  ],
+  "supportedRewriteRules": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13
+  ],
+  "supportedRules": [
+    "CARTESIAN",
+    "LEFT_DOWNGRADE",
+    "NULL_SWALLOW",
+    "AGG_MISUSE",
+    "HAVING_MISUSE",
+    "LIKE_PATTERN",
+    "EMPTY_RESULT",
+    "COUNT_SCOPE",
+    "ORDER_LIMIT",
+    "ERROR_TRANSLATE"
+  ],
+  "referenceClock": "2026-11-18",
+  "pasteHint": "本章预置了教材数据，只需粘贴查询部分；建表 / 插入 / 更新语句会被只读闸门跳过（写操作请用第 2、3、6、7 章的沙箱卡练习）。"
+}
